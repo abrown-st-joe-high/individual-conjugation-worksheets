@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de hojas de conjugación</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ee;--card:#fff;--ink:#222;--mute:#6b6b6b;--acc:#b5451b;--line:#d9d4c7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#2a2825;--ink:#eee;--mute:#a9a59b;--acc:#e07a4f;--line:#46433d}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#2a2825;--ink:#eee;--mute:#a9a59b;--acc:#e07a4f;--line:#46433d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,'Times New Roman',serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+textarea{width:100%;height:110px;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+label.o{display:block;margin:6px 0}
+label.o small{color:var(--mute)}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=number]{width:60px;font:inherit;padding:3px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+button.s{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.page{background:#fff;color:#000;border:1px solid var(--line);margin:14px auto;padding:.6in .7in;max-width:8.5in;box-sizing:border-box;min-height:10in;font-family:Georgia,serif}
+.page h2{text-align:center;font-size:1.7rem;margin:0 0 4px;letter-spacing:.5px}
+.page .hd{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px;gap:12px}
+.page .ins{font-style:italic;font-size:.9rem;margin:6px 0 14px;color:#333}
+.it{display:flex;align-items:baseline;gap:8px;margin:0 0 15px;font-size:1.1rem}
+.it .n{width:1.6em;text-align:right;color:#555}
+.it .ln{flex:1;border-bottom:1px solid #000;min-width:90px;height:1.2em}
+.it .h{font-size:.85rem;color:#555}
+.ar{font-size:1.2rem}
+.page{display:flex;flex-direction:column}
+.ak{margin-top:auto;border-top:1px dashed #888;padding-top:6px;font-size:.78rem;color:#333;line-height:1.5}
+.ak.up{transform:rotate(180deg)}
+.vg{margin:8px 0}.vg label{display:inline-block;margin:2px 12px 2px 0;font-size:.95rem;cursor:pointer}
+select{font:inherit;padding:3px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details summary{cursor:pointer;margin:8px 0}
+.key{font-size:.95rem}.key .it{margin:0 0 5px;font-size:.95rem}
+.key .a{color:#a00}
+@media print{
+ @page{margin:.4in}
+ body{background:#fff}.wrap{padding:0;max-width:none}.noprint{display:none}
+ .page{border:0;margin:0;padding:.2in .3in;max-width:none;min-height:0;height:10in;break-after:page;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="noprint">
+<h1>Hojas de conjugación</h1>
+<div class="panel">
+<b>Nombres de estudiantes</b> <small style="color:var(--mute)">(uno por línea o separados por comas; vacío = una hoja sin nombre)</small>
+<textarea id="names" placeholder="Ana&#10;Carlos&#10;María"></textarea>
+</div>
+<div class="panel">
+<b>Verbos</b>
+<label class="o"><input type="checkbox" class="g" value="ar" checked> Regulares -AR <small>(hablar, caminar, bailar…)</small></label>
+<label class="o"><input type="checkbox" class="g" value="er" checked> Regulares -ER <small>(comer, beber, correr…)</small></label>
+<label class="o"><input type="checkbox" class="g" value="ir" checked> Regulares -IR <small>(vivir, escribir, abrir…)</small></label>
+<label class="o"><input type="checkbox" class="g" value="stem"> Cambio de raíz <small>(o→ue, e→ie, e→i: poder, querer, pedir…)</small></label>
+<label class="o"><input type="checkbox" class="g" value="yo"> Irregulares en "yo" <small>(hacer, poner, salir, saber, ver…)</small></label>
+<label class="o"><input type="checkbox" class="g" value="irr"> Muy irregulares <small>(ser, estar, ir, tener, venir, dar, decir)</small></label>
+<details><summary><b>Elegir verbos individuales</b> <small style="color:var(--mute)">(un verbo o varios)</small></summary>
+<div class="row"><button type="button" class="s" id="vall">Todos</button><button type="button" class="s" id="vnone">Ninguno</button></div>
+<div id="vbs"></div></details>
+<div class="row">
+<label>Preguntas en "En el río": <input type="number" id="n1" value="12" min="4" max="20"></label>
+<label>Preguntas en "Partido de tenis": <input type="number" id="n2" value="10" min="4" max="16"></label>
+<label>Respuestas: <select id="key"><option value="none">No imprimir</option><option value="sheet">Hoja aparte al final</option><option value="same">Misma página (abajo)</option><option value="opp">Página opuesta (abajo)</option></select></label>
+<label>Orientación: <select id="flip"><option value="rt">Derecho</option><option value="up">Al revés (180°)</option></select></label>
+</div>
+<div class="row"><button id="gen">Generar hojas</button><button class="s" id="prt">Imprimir (doble cara)</button></div>
+<p style="color:var(--mute);font-size:.85rem;margin:8px 0 0">Cada estudiante recibe verbos y pronombres distintos. Al imprimir, elegir impresión a doble cara: el frente es "En el río" y el reverso "Partido de tenis". Se usan yo, tú, él, ella, nosotros, ustedes, ellos y ellas.</p>
+</div>
+</div>
+<div id="out"></div>
+</div>
+<script>
+const W=s=>s.split(' ');
+const REG={ar:W('hablar caminar bailar cantar estudiar trabajar escuchar comprar nadar necesitar mirar cocinar'),er:W('comer beber correr leer aprender vender comprender creer responder'),ir:W('vivir escribir abrir compartir decidir recibir subir')};
+const STEM={'o>ue':W('poder dormir volver encontrar almorzar costar'),'e>ie':W('querer pensar empezar preferir entender'),'e>i':W('pedir servir repetir')};
+const YO={hacer:'hago',poner:'pongo',salir:'salgo',traer:'traigo',conocer:'conozco',saber:'sé',ver:'veo'};
+const IRR={ser:W('soy eres es somos son'),estar:W('estoy estás está estamos están'),ir:W('voy vas va vamos van'),tener:W('tengo tienes tiene tenemos tienen'),venir:W('vengo vienes viene venimos vienen'),dar:W('doy das da damos dan'),decir:W('digo dices dice decimos dicen')};
+const END={ar:W('o as a amos an'),er:W('o es e emos en'),ir:W('o es e imos en')};
+const P=[['yo',0],['tú',1],['él',2],['ella',2],['nosotros',3],['ustedes',4],['ellos',4],['ellas',4]];
+const PART={yo:'tú','tú':'yo',nosotros:'ustedes',ustedes:'nosotros'};
+const IDX=Object.fromEntries(P);
+function conj(v,i){
+ if(v.full)return v.full[i];
+ if(i==0&&v.yo)return v.yo;
+ let st=v.inf.slice(0,-2);
+ if(v.ch&&i!=3){const p=st.lastIndexOf(v.ch[0]);st=st.slice(0,p)+v.ch[1]+st.slice(p+1)}
+ return st+END[v.inf.slice(-2)][i];
+}
+const GR={ar:REG.ar.map(inf=>({inf})),er:REG.er.map(inf=>({inf})),ir:REG.ir.map(inf=>({inf})),stem:Object.keys(STEM).flatMap(k=>STEM[k].map(inf=>({inf,ch:k.split('>')}))),yo:Object.keys(YO).map(inf=>({inf,yo:YO[inf]})),irr:Object.keys(IRR).map(inf=>({inf,full:IRR[inf]}))};
+function pool(){return [...document.querySelectorAll('.vb:checked')].map(x=>GR[x.dataset.g].find(v=>v.inf===x.value))}
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function bag(arr,n,r){const o=[];while(o.length<n){const s=arr.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[s[i],s[j]]=[s[j],s[i]]}
+ for(const x of s){if(o.length<n&&!(o.length&&arr.length>1&&o[o.length-1]===x))o.push(x)}}return o}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const salt=()=>Math.random().toString(36).slice(2);
+function build(name,vs,n1,n2){
+ const r=rng(hash(name+salt()));
+ const f=bag(vs,n1,r),pf=bag(P.map(p=>p[0]),n1,r);
+ const front=f.map((v,i)=>({q:`${pf[i]} (${v.inf})`,a:conj(v,IDX[pf[i]])}));
+ const t=bag(vs,n2,r),pt=bag(['yo','tú','nosotros','ustedes','él','ella','ellos','ellas'],n2,r);
+ const back=t.map((v,i)=>{
+  const p=pt[i],q=PART[p]||p,vo=PART[p]&&r()<.5;
+  const given=conj(v,IDX[p]),ans=conj(v,IDX[q]);
+  return{q:vo?given:`${p} ${given}`,h:`(${v.inf})`,a:vo?ans:`${q} ${ans}`};
+ });
+ return{name,front,back};
+}
+const AK={m:'none',up:false};
+function ak(s,side){
+ if(AK.m!='same'&&AK.m!='opp')return '';
+ const fr=(side=='f')==(AK.m=='same'),l=fr?s.front:s.back;
+ return `<div class="ak${AK.up?' up':''}"><b>${fr?'En el río':'Partido de tenis'}:</b> ${l.map((x,i)=>`${i+1}. ${esc(x.a)}`).join(' &nbsp; ')}</div>`;
+}
+function hd(name,title,ins){return `<div class="hd"><span>Nombre: <b>${esc(name)||'______________________'}</b></span><span>Fecha: ____________</span></div><h2>${title}</h2><div class="ins">${ins}</div>`}
+function render(S,key){
+ return S.map(s=>{
+  const a=`<div class="page">${hd(s.name,'En el río','Conjuga cada verbo en el presente según el sujeto.')}`+
+   s.front.map((x,i)=>`<div class="it"><span class="n">${i+1}.</span><span>${esc(x.q)}</span><span class="ln"></span></div>`).join('')+ak(s,'f')+`</div>`;
+  const b=`<div class="page">${hd(s.name,'Partido de tenis','Responde con la forma que corresponde (el otro jugador). Escribe el pronombre si lo ves en la pregunta.')}`+
+   s.back.map((x,i)=>`<div class="it"><span class="n">${i+1}.</span><span class="ar">${esc(x.q)} <span class="h">${esc(x.h)}</span> ➜</span><span class="ln"></span></div>`).join('')+ak(s,'b')+`</div>`;
+  const k=key?`<div class="page key">${hd(s.name,'Clave','En el río y Partido de tenis')}<b>En el río</b>`+
+   s.front.map((x,i)=>`<div class="it"><span class="n">${i+1}.</span><span>${esc(x.q)}</span> ➜ <span class="a">${esc(x.a)}</span></div>`).join('')+`<br><b>Partido de tenis</b>`+
+   s.back.map((x,i)=>`<div class="it"><span class="n">${i+1}.</span><span>${esc(x.q)}</span> ➜ <span class="a">${esc(x.a)}</span></div>`).join('')+`</div>`:'';
+  return a+b+k;
+ }).join('');
+}
+function gen(){
+ const vs=pool();
+ if(vs.length<1){alert('Seleccionar al menos un verbo.');return}
+ let names=document.getElementById('names').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+ if(!names.length)names=[''];
+ const n1=+document.getElementById('n1').value||12,n2=+document.getElementById('n2').value||10;
+ AK.m=document.getElementById('key').value;AK.up=document.getElementById('flip').value=='up';document.getElementById('out').innerHTML=render(names.map(n=>build(n,vs,n1,n2)),AK.m=='sheet');
+ document.getElementById('out').scrollIntoView({behavior:'smooth'});
+}
+const $=id=>document.getElementById(id);
+const GN={ar:'-AR',er:'-ER',ir:'-IR',stem:'Cambio de raíz',yo:'Irregulares en "yo"',irr:'Muy irregulares'};
+$('vbs').innerHTML=Object.keys(GR).map(g=>`<div class="vg"><b>${GN[g]}</b><div>${GR[g].map(v=>`<label><input type="checkbox" class="vb" data-g="${g}" value="${v.inf}"> ${v.inf}</label>`).join('')}</div></div>`).join('');
+const vbOf=g=>[...document.querySelectorAll(`.vb[data-g=${g}]`)];
+const sync=g=>{const b=vbOf(g),gc=document.querySelector(`.g[value=${g}]`),n=b.filter(x=>x.checked).length;gc.checked=n==b.length;gc.indeterminate=n>0&&n<b.length};
+document.querySelectorAll('.g').forEach(gc=>{vbOf(gc.value).forEach(x=>x.checked=gc.checked);gc.onchange=()=>{vbOf(gc.value).forEach(x=>x.checked=gc.checked);sync(gc.value)}});
+document.querySelectorAll('.vb').forEach(x=>x.onchange=()=>sync(x.dataset.g));
+const setAll=v=>{document.querySelectorAll('.vb').forEach(x=>x.checked=v);Object.keys(GR).forEach(sync)};
+$('vall').onclick=()=>setAll(true);$('vnone').onclick=()=>setAll(false);
+const fl=()=>{$('flip').disabled=!['same','opp'].includes($('key').value)};$('key').onchange=fl;fl();
+document.getElementById('gen').onclick=gen;
+document.getElementById('prt').onclick=()=>{if(!document.getElementById('out').children.length)gen();setTimeout(()=>window.print(),100)};
+</script>
+</body>
+</html>
